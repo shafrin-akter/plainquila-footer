@@ -1,0 +1,308 @@
+<div class="footer-container">
+  <div class="footer-section">
+    {% for block in section.blocks %}
+      {% if block.type == 'bl_col' %}
+        {% assign col_id = block.settings.column_id %}
+        <div class="block-col {{ block.settings.content_align }}">
+          <h2>{{ block.settings.col_heading }}</h2>
+
+          {% for child in section.blocks %}
+            {% if child.settings.parent_id == col_id %}
+              {% case child.type %}
+                {% when 'col_text' %}
+                  <p class="description">{{ child.settings.text }}</p>
+
+                {% when 'col_image' %}
+                  {% if child.settings.image != blank %}
+                    <img src="{{ child.settings.image | image_url }}" alt="Image" style="max-width: 100px;">
+                  {% endif %}
+
+                {% when 'col_menu' %}
+                  {% if child.settings.menu %}
+                    <ul>
+                      {% for link in linklists[child.settings.menu].links %}
+                        <li>
+                          <a href="{{ link.url }}">{{ link.title }}</a>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+
+                {% when 'col_html' %}
+                  {{ child.settings.custom_html }}
+
+                {% when 'col_btn' %}
+                  {% if child.settings.button != blank %}
+                    <a
+                      href="{{ child.settings.button }}"
+                      class="footer-cta"
+                      style="
+                        color: {{ child.settings.text_color }};
+                        background: {{ child.settings.bg_color }};
+                        border: 2px solid {{ child.settings.border_color }};
+                        border-bottom: 5px solid {{ child.settings.border_color }};
+                        --hover-bg: {{ child.settings.hover_color }};
+                        --hover-text: {{ child.settings.hover_text_color }};
+                      "
+                    >
+                      {{ child.settings.button_label }}
+                    </a>
+                  {% endif %}
+              {% endcase %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+    .footer-section {
+       display: flex;
+       gap: 30px;
+       padding: 40px 20px;
+       margin: 0 auto;
+       max-width: 1300px;
+       justify-content: space-between;
+   }
+
+     .footer-container{
+       background: {{ section.settings.footerBgColor | default: '#000' }};
+     }
+     .block-col {
+       flex: 1;
+       color: white;
+     }
+     .block-col h2 {
+       font-size: 18px;
+       color: #fff;
+     }
+     .block-col ul li a {
+       color: {{ section.settings.text-color }} !important;
+       text-decoration: none;
+       line-height: 31px;
+     }
+     .description{
+       color: {{ section.settings.text-color }} !important ;
+     }
+  .footer-cta {
+     display: inline-block;
+     padding: 10px 20px;
+     text-decoration: none;
+     border-radius: 30px;
+     margin-top: 15px;
+     font-weight: 600;
+     transition: all 0.3s ease;
+   }
+    .footer-cta:hover {
+      background-color: var(--hover-bg, #cf9c2e) !important;
+      color: var(--hover-text, #fff) !important;
+  }
+
+    @media (max-width: 640px){
+      .footer-section {
+          display: flex;
+          flex-direction: column;
+          gap: 30px;
+          padding: 40px 20px;
+          margin: 0 auto;
+          max-width: 1300px;
+          justify-content: space-between;
+        }
+    }
+</style>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    {
+      "type": "color",
+      "id": "footerBgColor",
+      "label": "Footer Background Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text-color",
+      "label": "Text Color"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "bl_col",
+      "name": "Column (Parent)",
+      "settings": [
+        {
+          "type": "text",
+          "id": "column_id",
+          "label": "Column ID",
+          "default": "col1"
+        },
+        {
+          "type": "text",
+          "id": "col_heading",
+          "label": "Heading",
+          "default": "Quick Links"
+        },
+        {
+          "type": "select",
+          "id": "content_align",
+          "label": "Content Alignment",
+          "default": "left",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "col_text",
+      "name": "Column Text (Child)",
+      "settings": [
+        {
+          "type": "text",
+          "id": "parent_id",
+          "label": "Parent Column ID",
+          "default": "col1"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text Content",
+          "default": "Lorem ipsum dolor sit amet."
+        }
+      ]
+    },
+    {
+      "type": "col_image",
+      "name": "Column Image (Child)",
+      "settings": [
+        {
+          "type": "text",
+          "id": "parent_id",
+          "label": "Parent Column ID",
+          "default": "col1"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    },
+    {
+      "type": "col_menu",
+      "name": "Column Menu (Child)",
+      "settings": [
+        {
+          "type": "text",
+          "id": "parent_id",
+          "label": "Parent Column ID",
+          "default": "col1"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu"
+        }
+      ]
+    },
+    {
+      "type": "col_html",
+      "name": "Custom HTML (Child)",
+      "settings": [
+        {
+          "type": "text",
+          "id": "parent_id",
+          "label": "Parent Column ID",
+          "default": "col1"
+        },
+        {
+          "type": "html",
+          "id": "custom_html",
+          "label": "Custom HTML"
+        }
+      ]
+    },
+    {
+      "type": "col_btn",
+      "name": "Column Button (Child)",
+      "settings": [
+        {
+          "type": "text",
+          "id": "parent_id",
+          "label": "Parent Column ID",
+          "default": "col1"
+        },
+        {
+          "type": "url",
+          "id": "button",
+          "label": "Button Link"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button Label",
+          "default": "Click Here"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text Color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "bg_color",
+          "label": "Background Color",
+          "default": "transparent"
+        },
+        {
+          "type": "color",
+          "id": "border_color",
+          "label": "Border Color",
+          "default": "#cf9c2e"
+        },
+        {
+          "type": "color",
+          "id": "hover_color",
+          "label": "Hover Background Color",
+          "default": "#cf9c2e"
+        },
+        {
+          "type": "color",
+          "id": "hover_text_color",
+          "label": "Hover Text Color",
+          "default": "#fff"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 50,
+  "presets": [
+    {
+      "name": "Footer",
+      "blocks": [
+        {
+          "type": "bl_col",
+          "settings": {
+            "column_id": "col1",
+            "col_heading": "Shop"
+          }
+        },
+        {
+          "type": "col_menu",
+          "settings": {
+            "parent_id": "col1",
+            "menu": "main-menu"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
